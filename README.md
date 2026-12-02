@@ -10,9 +10,9 @@
 6. Add the profiles to the HMMER search folders and run searches to retrieve full sequences.
 7. Select the top HMMER hit for each organism. Parse organism names from the FASTA headers, including EukProt and non-eukaryotic IDs.
 8. Make a spreadsheet of top hits by organism and subunit, combining BLAST and HMMER results.
-9. Perform reciprocal searches to check the new hits for contamination. Mark contaminated sequences in red on the spreadsheets.
-10. Create final spreadsheets removing the contaminated sequences marked in red.
-11. Export the final spreadsheets as CSV files and extract the selected sequences for each subunit.
+9. Perform reciprocal searches to check the new hits for contamination. Mark contaminated sequences for removal.
+10. Create updated spreadsheets removing the contaminated sequences.
+11. Export final spreadsheets as CSV files and extract the selected sequences for each subunit.
 12. Add the new hits to the final-hit files so each subunit has one combined sequence collection.
 13. Align the final sequences with MUSCLE and save them in the `AlignedFinalHits` subfolders.
 14. Trim the aligned files with ClipKit.
