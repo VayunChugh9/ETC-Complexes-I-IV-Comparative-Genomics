@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# Define the directories
+hmmer_dir="/home/vchugh1/CombinedHits"
+blast_dir="/home/vchugh1/AllOrganismHits"
+
+# Loop through each BLAST file
+for blast_file in "${blast_dir}"/*AllOrganismHits.fasta; do
+    # Extract the base name for the corresponding HMMER file
+    base_name=$(basename "${blast_file}" "AllOrganismHits.fasta")
+    hmmer_file="${hmmer_dir}/${base_name}hmmerAllOrganismHits.fasta"
+
+    # Check if the corresponding HMMER file exists
+    if [ ! -f "${hmmer_file}" ]; then
+        echo "Corresponding HMMER file for ${blast_file} not found."
+        continue
+    fi
+
+    # Extract organism names from the HMMER file
+    grep "^>" "${hmmer_file}" | sed -E 's/>EP[0-9]+_([^_]+)_([^_]+)_P[0-9]+.*/\1 \2/' | sort -u > hmmer_organisms.txt
+
+    # Loop through the BLAST file to find unique hits not in HMMER file
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        if [[ "$line" =~ ^\> ]]; then
+            # Extract organism name from the BLAST hit
+            organism_name=$(echo "$line" | sed -E 's/>EP[0-9]+_([^_]+)_([^_]+)_P[0-9]+.*/\1 \2/')
+            # Check if this organism is not in the HMMER file
+            if ! grep -Fxq "$organism_name" hmmer_organisms.txt; then
+                # Append the unique BLAST hit to the HMMER file
+                echo "$line" >> "$hmmer_file"
+                # Append the sequence lines until the next header or end of file
+                while IFS= read -r sequence_line || [[ -n "$sequence_line" ]]; do
+                    if [[ "$sequence_line" =~ ^\> ]]; then
+                        # Prepend the header line back to the file for the next iteration
+                        sed -i "1i$sequence_line" "$blast_file"
+                        break
+                    else
+                        echo "$sequence_line" >> "$hmmer_file"
+                    fi
+                done
+            fi
+        fi
+    done < "$blast_file"
+done
+
+# Cleanup
+rm hmmer_organisms.txt
+
+echo "Unique BLAST hits not found in HMMER files have been appended."

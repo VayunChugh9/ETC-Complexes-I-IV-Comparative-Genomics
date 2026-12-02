@@ -1,0 +1,44 @@
+#!/bin/bash
+
+# Input file name 
+input_file="COX1accessions.txt"
+
+# Extract the base name from the input file name
+base_name=$(basename "$input_file" "accessions.txt")
+
+# Construct the output file name by appending "excel.fasta"
+output_file="${base_name}excel.fasta"
+
+# Fetch sequences and save to the output file
+efetch -db protein -id $(cat "$input_file" | tr '\n' ',') -format fasta > "$output_file"
+
+echo "Output saved to $output_file"
+
+
+Missing Acessions:
+#########################
+
+accessions_file="COX1accessions.txt"
+fasta_file="${accessions_file//accessions.txt/excel.fasta}"
+
+# Count total accessions
+total_accessions=$(wc -l < "$accessions_file")
+echo "Total accessions: $total_accessions"
+
+# Count total sequences in the FASTA file
+total_sequences=$(grep -c "^>" "$fasta_file")
+echo "Total sequences in FASTA: $total_sequences"
+
+# Initialize missing count
+missing_count=0
+
+# Check each accession for its presence in the FASTA file
+while read accession; do
+    if ! grep -q -e "$accession" -e ">$accession" "$fasta_file"; then
+        echo "Missing: $accession"
+        ((missing_count++))
+    fi
+done < "$accessions_file"
+
+echo "Total missing: $missing_count"
+
